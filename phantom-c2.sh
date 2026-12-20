@@ -68,22 +68,6 @@ check_password() {
     [ -n "$PASS_HASH" ] && [ "$computed" = "$PASS_HASH" ]
 }
 
-hook_termux_boot() {
-    local rc_file="$HOME/.bashrc"
-    [ -f "$HOME/.zshrc" ] && rc_file="$HOME/.zshrc"
-    if grep -qF "$SCRIPT_PATH" "$rc_file" 2>/dev/null; then
-        return 0
-    fi
-    read -r -p "put phantom-c2 into termux autoboot ($rc_file)? [y/N]: " hook_ans
-    if [[ "$hook_ans" =~ ^[Yy]$ ]]; then
-        mkdir -p "$(dirname "$rc_file")" 2>/dev/null || true
-        printf '\n[ -f "%s" ] && bash "%s"\n' "$SCRIPT_PATH" "$SCRIPT_PATH" >> "$rc_file"
-        printf '%b[ ok ] autoboot armed -> %s%b\n' "$GREEN" "$rc_file" "$NC"
-    else
-        printf '%b[i] skipped autoboot hook.%b\n' "$GRAY" "$NC"
-    fi
-}
-
 first_run_setup() {
     clear
     printf "%b" "${CYAN}"
@@ -124,8 +108,7 @@ EOF
         h="$(hash_value "$p1")" || exit 1
         if save_auth_hash "$h"; then
             printf "%b[ ok ] cipher sealed.%b\n" "$GREEN" "$NC"
-            hook_termux_boot
-            sleep 0.6
+            sleep 0.5
             return 0
         else
             printf "%b[err!] write fault: %s%b\n" "$RED" "$AUTH_FILE" "$NC"
